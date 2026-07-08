@@ -8,23 +8,36 @@ import com.huaweicloud.sdk.iotda.v5.IoTDAClient;
 import com.huaweicloud.sdk.iotda.v5.model.DeviceShadowData;
 import com.huaweicloud.sdk.iotda.v5.model.ShowDeviceShadowRequest;
 import com.huaweicloud.sdk.iotda.v5.model.ShowDeviceShadowResponse;
+import com.zzyl.dto.BedDto;
 import com.zzyl.dto.RoomDto;
+import com.zzyl.entity.Bed;
 import com.zzyl.entity.Room;
+import com.zzyl.entity.RoomType;
+import com.zzyl.mapper.BedMapper;
 import com.zzyl.mapper.RoomMapper;
 import com.zzyl.utils.RequestHolder;
+import com.zzyl.vo.BedVo;
 import com.zzyl.vo.DeviceDataVo;
 import com.zzyl.vo.DeviceVo;
 import com.zzyl.vo.RoomVo;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
 public class RoomService extends ServiceImpl<RoomMapper, Room> {
+    @Autowired
+    private RoomTypeService roomTypeService;
+    @Autowired
+    private BedService bedService;
+    @Autowired
+    private BedMapper bedMapper;
 
     public List<RoomVo> getRoomVosByFloorId(Long floorId) {
         return baseMapper.getRoomVosByFloorId(floorId);
@@ -98,6 +111,7 @@ public class RoomService extends ServiceImpl<RoomMapper, Room> {
     /**
      * 添加房间
      */
+    @Transactional
     public void addRoom(RoomDto roomDto) {
         Room room = BeanUtil.toBean(roomDto, Room.class);
         Room database = lambdaQuery().eq(Room::getCode,room.getCode()).eq(Room::getFloorId,room.getFloorId()).one();
@@ -109,6 +123,18 @@ public class RoomService extends ServiceImpl<RoomMapper, Room> {
         room.setCreateBy(RequestHolder.getCurrentUserId());
         room.setUpdateBy(RequestHolder.getCurrentUserId());
         this.save(room);
+        RoomType roomType = roomTypeService.getRoomTypeByTypeName(room.getTypeName());
+        for(int i=1;i<=roomType.getBedCount();i++){
+            BedDto bed = new BedDto();
+            bed.setBedStatus(0);
+            bed.setSort(1);
+            bed.setRoomId(room.getId());
+            bed.setBedNumber(room.getCode()+"-"+i);
+            if(bedService.lambdaQuery().eq(Bed::getBedNumber,bed.getBedNumber()).exists()) {
+                throw new RuntimeException(("床位已存在"));
+            }
+            bedService.createBed(bed);
+        }
     }
 
     /**
@@ -123,7 +149,23 @@ public class RoomService extends ServiceImpl<RoomMapper, Room> {
      */
     public RoomVo getRoom(Long id) {
         Room room = this.getById(id);
-        return BeanUtil.toBean(room, RoomVo.class);
+        if (room == null) {
+            return null;
+        }
+        RoomVo roomVo = BeanUtil.toBean(room, RoomVo.class);
+        List<BedVo> bedVoList = bedMapper.getBedInfoByRoomId(id);
+        if (bedVoList == null) {
+            bedVoList = Collections.emptyList();
+        }
+        int totalBeds = bedVoList.size();
+        int occupiedBeds = (int) bedVoList.stream()
+                .filter(bedVo -> Integer.valueOf(1).equals(bedVo.getBedStatus()) || bedVo.getElderId() != null)
+                .count();
+        roomVo.setBedVoList(bedVoList);
+        roomVo.setTotalBeds(totalBeds);
+        roomVo.setOccupiedBeds(occupiedBeds);
+        roomVo.setOccupancyRate(totalBeds == 0 ? 0D : occupiedBeds * 1.0D / totalBeds);
+        return roomVo;
     }
 
     /**

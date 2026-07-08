@@ -3,12 +3,30 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zzyl.mapper.BedMapper">
 
-    <select id="getBedInfoByRoomId" resultType="com.zzyl.vo.BedVo">
+    <resultMap id="bedInfoResultMap" type="com.zzyl.vo.BedVo" autoMapping="true">
+        <id column="id" property="id"/>
+        <result column="bed_number" property="bedNumber"/>
+        <result column="bed_status" property="bedStatus"/>
+        <result column="room_id" property="roomId"/>
+        <result column="sort" property="sort"/>
+        <result column="lname" property="lname"/>
+        <result column="name" property="name"/>
+        <result column="elder_id" property="elderId"/>
+        <association property="checkInConfigVo" javaType="com.zzyl.vo.CheckInConfigVo">
+            <id column="check_in_config_id" property="id"/>
+            <result column="check_in_start_time" property="checkInStartTime"/>
+            <result column="check_in_end_time" property="checkInEndTime"/>
+        </association>
+    </resultMap>
+
+    <select id="getBedInfoByRoomId" resultMap="bedInfoResultMap">
         select b.*,
-               nl.name lname,
-               e.name  name,
-               cc.check_in_start_time 'checkInConfigVo.checkInStartTime',
-               cc.check_in_end_time 'checkInConfigVo.checkInEndTime'
+               coalesce(nl.name, '--') lname,
+               coalesce(e.name, '--')  name,
+               e.id    elder_id,
+               cc.id   check_in_config_id,
+               cc.check_in_start_time,
+               cc.check_in_end_time
         from bed b
                  left join elder e on b.id = e.bed_id
                  left join check_in_config cc on cc.elder_id = e.id

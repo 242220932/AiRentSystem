@@ -10,5 +10,7 @@ import java.util.List;
 @Mapper
 public interface BedMapper extends BaseMapper<Bed> {
 
+    List<BedVo> getBedInfoByRoomId(Long roomId);
 }
+
 

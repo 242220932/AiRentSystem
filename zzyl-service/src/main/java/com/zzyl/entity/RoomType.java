@@ -18,6 +18,7 @@ public class RoomType {
 
     private Long id; // 主键
     private String name; // 房型名称
+    private Integer bedCount;
     private BigDecimal price; // 床位费用
     private String introduction; // 介绍
     private String photo; // 照片

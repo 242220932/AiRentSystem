@@ -176,10 +176,10 @@ public class CheckInService extends ServiceImpl<CheckInMapper, CheckIn> {
 
         // 计算每月的总费用 (注意：如果 otherCost 是额外收费，这里应该是 add；如果是折扣减免，才是 subtract)
         BigDecimal monthlyCost = roomCost.add(nursingCost).subtract(otherCost);
-// 保存每月标准费用
-// bill.setMonthlyCost(monthlyCost); // 如果你的 bill 实体有这个字段，建议保存一下
+        // 保存每月标准费用
+        // bill.setMonthlyCost(monthlyCost); // 如果你的 bill 实体有这个字段，建议保存一下
 
-// 5. 计算最终总账单 (整月费用 + 零头天数折算费用)
+        // 5. 计算最终总账单 (整月费用 + 零头天数折算费用)
         BigDecimal totalBillAmount = BigDecimal.ZERO;
 
         if (months > 0 || leftoverDays > 0) {
