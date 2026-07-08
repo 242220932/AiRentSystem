@@ -1,0 +1,51 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.11)
+
+2026-07-07T02:12:02.637Z  INFO 3810615 --- [zzyl] [           main] com.zzyl.ZzylApplication                 : Starting ZzylApplication v1.0.1 using Java 17.0.19 with PID 3810615 (/root/zzyl/zzyl-web/target/zzyl-web.jar started by root in /root/zzyl)
+2026-07-07T02:12:02.659Z  INFO 3810615 --- [zzyl] [           main] com.zzyl.ZzylApplication                 : The following 7 profiles are active: "mybatis", "swagger", "jwt", "security", "wechat", "redis", "alert"
+2026-07-07T02:12:08.097Z  INFO 3810615 --- [zzyl] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-07-07T02:12:08.162Z  INFO 3810615 --- [zzyl] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-07-07T02:12:08.348Z  INFO 3810615 --- [zzyl] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 79 ms. Found 0 Redis repository interfaces.
+2026-07-07T02:12:11.555Z  INFO 3810615 --- [zzyl] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 9995 (http)
+2026-07-07T02:12:11.624Z  INFO 3810615 --- [zzyl] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-07-07T02:12:11.626Z  INFO 3810615 --- [zzyl] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.52]
+2026-07-07T02:12:11.788Z  INFO 3810615 --- [zzyl] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-07-07T02:12:11.791Z  INFO 3810615 --- [zzyl] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 8888 ms
+2026-07-07T02:12:12.050Z  INFO 3810615 --- [zzyl] [           main] c.a.d.s.b.a.DruidDataSourceAutoConfigure : Init DruidDataSource
+2026-07-07T02:12:12.838Z  INFO 3810615 --- [zzyl] [           main] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} inited
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+Initialization Sequence datacenterId:1 workerId:5
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.5 
+2026-07-07T02:12:30.037Z  INFO 3810615 --- [zzyl] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 9995 (http) with context path '/'
+2026-07-07T02:12:30.094Z  INFO 3810615 --- [zzyl] [           main] com.zzyl.ZzylApplication                 : Started ZzylApplication in 30.273 seconds (process running for 32.803)
+2026-07-07T02:12:30.104Z  INFO 3810615 --- [zzyl] [           main] com.zzyl.ZzylApplication                 :  
+|       (♥◠‿◠)ﾉﾞ  项目启动成功   ლ(´ڡ`ლ)ﾞ
+|      _    ___      _    ____ _____ _   _ _____ 
+|     / \  |_ _|    / \  / ___| ____| \ | |_   _|
+|    / _ \  | |    / _ \| |  _|  _| |  \| | | |  
+|   / ___ \ | |   / ___ \ |_| | |___| |\  | | |  
+|  /_/   \_\___| /_/   \_\____|_____|_| \_| |_|  
+
+2026-07-07T02:12:50.712Z  INFO 3810615 --- [zzyl] [nio-9995-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-07-07T02:12:50.713Z  INFO 3810615 --- [zzyl] [nio-9995-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-07-07T02:12:50.716Z  INFO 3810615 --- [zzyl] [nio-9995-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-07-07T02:12:53.037Z  WARN 3810615 --- [zzyl] [or-http-epoll-2] s.w.s.m.m.a.RequestMappingHandlerAdapter : !!!
+Performing asynchronous handling through the default Spring MVC SimpleAsyncTaskExecutor.
+This executor is not suitable for production use under load.
+Please, configure an AsyncTaskExecutor through the WebMvc config.
+-------------------------------
+!!!
+2026-07-07T02:18:30.406Z  INFO 3810615 --- [zzyl] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-07-07T02:18:30.425Z  INFO 3810615 --- [zzyl] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-07-07T02:18:32.596Z  INFO 3810615 --- [zzyl] [ionShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} closing ...
+2026-07-07T02:18:32.601Z  INFO 3810615 --- [zzyl] [ionShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} closed

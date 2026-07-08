@@ -1,0 +1,38 @@
+#服务配置
+server:
+  port: 9995   #端口，请勿修改
+  tomcat:
+    uri-encoding: UTF-8  #服务器编码
+
+spring:
+  #项目信息
+  application:
+    name: zzyl
+  #激活配置文件
+  profiles:
+    active: mybatis, swagger, jwt, security, wechat, redis, alert
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
+  #文件上传相关
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+# 自定义 MinIO 配置
+minio:
+  endpoint: http://38.55.132.237:9000
+  accessKey: minio-root-user
+  secretKey: minio-root-password
+  bucketName: test # 建议提前在 9001 控制台创建好这个 Bucket
+groq:
+  api-key: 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
+  base-url: https://api.groq.com/openai/v1
+  model: llama-3.1-8b-instant # 或者 mixtral-8x7b-32768, llama3-70b-8192 等
+#dify的配置
+dify:
+  url: http://192.168.xxx.xxx
