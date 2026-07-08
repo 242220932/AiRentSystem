@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zzyl.mapper.MessageMapper">
+
+    <sql id="messageWhere">
+        <where>
+            <if test="dto.userId != null">
+                and (user_id = -1 or user_id = #{dto.userId})
+            </if>
+            <if test="dto.isRead != null">
+                and is_read = #{dto.isRead}
+            </if>
+            <if test="dto.type != null">
+                and type = #{dto.type}
+            </if>
+            <if test="dto.startTime != null">
+                and create_time &gt;= #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null">
+                and create_time &lt;= #{dto.endTime}
+            </if>
+        </where>
+    </sql>
+
+    <select id="pageQuery" resultType="com.zzyl.vo.MessageVo">
+        select id,
+               title,
+               content,
+               type,
+               user_id userId,
+               is_read isRead,
+               read_time readTime,
+               relevant_id relevantId,
+               create_time createTime
+        from message
+        <include refid="messageWhere"/>
+        order by create_time desc, id desc
+    </select>
+
+    <select id="countByReadStatus" resultType="com.zzyl.dto.MessageCountDto">
+        select is_read readStatus,
+               count(1) count
+        from message
+        <where>
+            <if test="dto.userId != null">
+                and (user_id = -1 or user_id = #{dto.userId})
+            </if>
+            <if test="dto.type != null">
+                and type = #{dto.type}
+            </if>
+            <if test="dto.startTime != null">
+                and create_time &gt;= #{dto.startTime}
+            </if>
+            <if test="dto.endTime != null">
+                and create_time &lt;= #{dto.endTime}
+            </if>
+        </where>
+        group by is_read
+    </select>
+</mapper>
