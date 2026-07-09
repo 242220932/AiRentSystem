@@ -134,7 +134,8 @@ public class AlertEvaluationService {
     private boolean isAlarmStatusRule(AlertRule rule) {
         String functionId = rule.getFunctionId() == null ? "" : rule.getFunctionId().toLowerCase();
         String functionName = rule.getFunctionName() == null ? "" : rule.getFunctionName();
-        return functionId.contains("alarm") || functionId.contains("alert") || functionName.contains("\u62a5\u8b66");
+        return functionId.contains("alarm") || functionId.contains("alert") || functionId.contains("state")
+                || functionName.contains("\u62a5\u8b66") || functionName.contains("\u72b6\u6001");
     }
 
     private boolean isTrueValue(Object value) {

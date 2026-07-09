@@ -25,7 +25,7 @@
             <id property="id" column="rid"/>
             <result property="code" column="code"/>
             <result property="sort" column="sort"/>
-            <result property="sort" column="sort"/>
+            <result property="typeName" column="type_name"/>
             <result property="floorId" column="floor_id"/>
             <result column="create_by" property="createBy"/>
             <result column="update_by" property="updateBy"/>
@@ -62,11 +62,13 @@
                b.create_by,
                b.update_by,
                b.remark,
+               rt.price,
                b.create_time,
                b.update_time
         from floor f
                  left join room r on r.floor_id = f.id
                  left join bed b on b.room_id = r.id
+                 left join room_type rt on r.type_name = rt.name
         order by f.name, r.code, b.bed_number
     </select>
 
