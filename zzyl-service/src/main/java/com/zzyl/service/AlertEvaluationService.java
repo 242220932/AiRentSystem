@@ -84,7 +84,7 @@ public class AlertEvaluationService {
         }
 
         int hitCount = hitCounts.merge(key, 1, Integer::sum);
-        int duration = rule.getDuration() == null || rule.getDuration() < 1 ? 1 : rule.getDuration();
+        int duration = normalizedDuration(rule);
         if (hitCount < duration || inSilentPeriod(rule, device.getIotId())) {
             return;
         }
@@ -96,11 +96,11 @@ public class AlertEvaluationService {
     }
 
     private boolean isHit(AlertRule rule, Object value) {
-        if (value instanceof Boolean) {
-            return Boolean.TRUE.equals(value);
+        if (isAlarmStatusRule(rule)) {
+            return isTrueValue(value);
         }
-        if ("true".equalsIgnoreCase(String.valueOf(value))) {
-            return true;
+        if (value instanceof Boolean || "true".equalsIgnoreCase(String.valueOf(value)) || "false".equalsIgnoreCase(String.valueOf(value))) {
+            return isTrueValue(value);
         }
 
         BigDecimal actual = parseDecimal(value);
@@ -109,15 +109,17 @@ public class AlertEvaluationService {
             return false;
         }
 
-        String operator = rule.getOperator() == null ? ">=" : rule.getOperator().trim().replace("?", ">=").replace("?", "<=");
+        String operator = normalizeOperator(rule.getOperator());
         int compare = actual.compareTo(threshold);
         switch (operator) {
             case ">":
                 return compare > 0;
             case ">=":
+                return compare >= 0;
             case "<":
                 return compare < 0;
             case "<=":
+                return compare <= 0;
             case "=":
             case "==":
                 return compare == 0;
@@ -127,6 +129,27 @@ public class AlertEvaluationService {
             default:
                 return compare >= 0;
         }
+    }
+
+    private boolean isAlarmStatusRule(AlertRule rule) {
+        String functionId = rule.getFunctionId() == null ? "" : rule.getFunctionId().toLowerCase();
+        String functionName = rule.getFunctionName() == null ? "" : rule.getFunctionName();
+        return functionId.contains("alarm") || functionId.contains("alert") || functionName.contains("\u62a5\u8b66");
+    }
+
+    private boolean isTrueValue(Object value) {
+        if (value instanceof Boolean) {
+            return Boolean.TRUE.equals(value);
+        }
+        String text = String.valueOf(value).trim();
+        return "true".equalsIgnoreCase(text) || "1".equals(text) || "yes".equalsIgnoreCase(text);
+    }
+
+    private String normalizeOperator(String operator) {
+        if (operator == null || operator.trim().isEmpty()) {
+            return ">=";
+        }
+        return operator.trim().replace("\u2265", ">=").replace("\u2264", "<=");
     }
 
     private boolean inSilentPeriod(AlertRule rule, String iotId) {
@@ -169,8 +192,8 @@ public class AlertEvaluationService {
 
     private Message buildMessage(AlertData alertData) {
         Message message = new Message();
-        message.setTitle("??????");
-        message.setContent(alertData.getDeviceName() + " " + alertData.getAlertReason() + "?????" + alertData.getDataValue());
+        message.setTitle("\u8bbe\u5907\u62a5\u8b66\u901a\u77e5");
+        message.setContent(alertData.getDeviceName() + " " + alertData.getAlertReason() + "\uff0c\u5f53\u524d\u503c\uff1a" + alertData.getDataValue());
         message.setType(MESSAGE_TYPE_ALERT);
         message.setUserId(BACKEND_ALL_USER_ID);
         message.setIsRead(0);
@@ -182,10 +205,16 @@ public class AlertEvaluationService {
 
     private String buildReason(AlertRule rule, String functionName) {
         String name = isBlank(rule.getFunctionName()) ? functionName : rule.getFunctionName();
+        if (isAlarmStatusRule(rule)) {
+            return name + "=true,\u6301\u7eed" + normalizedDuration(rule) + "\u4e2a\u5468\u671f\u62a5\u8b66";
+        }
         String operator = isBlank(rule.getOperator()) ? "=" : rule.getOperator();
         String threshold = rule.getValue() == null ? "true" : String.valueOf(rule.getValue());
-        int duration = rule.getDuration() == null || rule.getDuration() < 1 ? 1 : rule.getDuration();
-        return name + operator + threshold + ",??" + duration + "?????";
+        return name + operator + threshold + ",\u6301\u7eed" + normalizedDuration(rule) + "\u4e2a\u5468\u671f\u62a5\u8b66";
+    }
+
+    private int normalizedDuration(AlertRule rule) {
+        return rule.getDuration() == null || rule.getDuration() < 1 ? 1 : rule.getDuration();
     }
 
     private BigDecimal parseDecimal(Object value) {

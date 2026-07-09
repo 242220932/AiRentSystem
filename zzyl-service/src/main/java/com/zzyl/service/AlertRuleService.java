@@ -76,25 +76,44 @@ public class AlertRuleService extends ServiceImpl<AlertRuleMapper, AlertRule> {
         rule.setStatus(status);
         rule.setUpdateTime(LocalDateTime.now());
         rule.setUpdateBy(currentUserId());
-        normalize(rule);
         updateById(rule);
     }
 
     private void normalize(AlertRule rule) {
         if ("-1".equals(rule.getIotId())) {
-            rule.setDeviceName("????");
+            rule.setDeviceName("\u5168\u90e8\u8bbe\u5907");
         }
         if (rule.getModuleId() == null || rule.getModuleId().trim().isEmpty()) {
             rule.setModuleId("-1");
         }
         if (rule.getModuleName() == null || rule.getModuleName().trim().isEmpty()) {
-            rule.setModuleName("????");
+            rule.setModuleName("\u9ed8\u8ba4\u6a21\u5757");
         }
+        if (isAlarmStatusRule(rule)) {
+            rule.setOperator("=");
+            rule.setValue(1F);
+            if (rule.getDuration() == null || rule.getDuration() < 1) {
+                rule.setDuration(1);
+            }
+            if (rule.getAlertRuleName() == null || rule.getAlertRuleName().trim().isEmpty()) {
+                rule.setAlertRuleName("\u62a5\u8b66\u5668\u72b6\u6001\u62a5\u8b66");
+            }
+        }
+    }
+
+    private boolean isAlarmStatusRule(AlertRule rule) {
+        String functionId = rule.getFunctionId() == null ? "" : rule.getFunctionId().toLowerCase();
+        String functionName = rule.getFunctionName() == null ? "" : rule.getFunctionName();
+        return functionId.contains("alarm") || functionId.contains("alert") || functionName.contains("\u62a5\u8b66");
     }
 
     private AlertRuleVo toVo(AlertRule rule) {
         AlertRuleVo vo = BeanUtil.toBean(rule, AlertRuleVo.class);
-        vo.setRules(rule.getFunctionName() + rule.getOperator() + rule.getValue());
+        if (isAlarmStatusRule(rule)) {
+            vo.setRules(rule.getFunctionName() + "=true");
+        } else {
+            vo.setRules(rule.getFunctionName() + rule.getOperator() + rule.getValue());
+        }
         return vo;
     }
 
