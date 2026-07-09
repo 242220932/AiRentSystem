@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 @ApiModel("处理报警数据请求模型")
 public class AlertDataHandleDto {
 
+    private Long id; //
     private String processingResult; //处理结果
     private LocalDateTime processingTime; //处理时间
 }

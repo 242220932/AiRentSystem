@@ -34,6 +34,8 @@ import java.util.List;
 public class DeviceService extends ServiceImpl<DeviceMapper, Device> {
     @Autowired
     private IoTDAClient ioTDAClient;
+    @Autowired
+    private HuaweiIotPropertyReportService huaweiIotPropertyReportService;
     @SneakyThrows
     public List<ProductVo> getAllProducts() {
         ListProductsRequest request = new ListProductsRequest();
@@ -61,10 +63,12 @@ public class DeviceService extends ServiceImpl<DeviceMapper, Device> {
         //1. 向华为云注册设备
         AddDeviceRequest request = new AddDeviceRequest();
         AddDevice body = new AddDevice();
+        String deviceSecret = huaweiIotPropertyReportService.newDeviceSecret();
         body.withDeviceName(dto.getDeviceName()); //设备名称
         body.withProductId(dto.getProductKey()); //产品ID
         body.withDescription(dto.getNickname()); //设备描述
         body.withNodeId(dto.getDeviceName()); //设备Node_ID 标识符
+        body.withAuthInfo(new AuthInfo().withAuthType("SECRET").withSecret(deviceSecret).withSecureAccess(true).withTimeout(0));
         request.withBody(body);
         AddDeviceResponse response = ioTDAClient.addDevice(request);
 
@@ -76,6 +80,9 @@ public class DeviceService extends ServiceImpl<DeviceMapper, Device> {
         bean.setCreateBy(RequestHolder.getCurrentUserId());//创建人
         bean.setUpdateBy(RequestHolder.getCurrentUserId());//更新人
         save(bean);
+
+        // Start simulated property reporting every 10 seconds after registration.
+        huaweiIotPropertyReportService.startReport(bean, deviceSecret);
 
 //        Device device = new Device();
 //        device.setIotId(response.getDeviceId()); //设备ID
@@ -124,6 +131,7 @@ public class DeviceService extends ServiceImpl<DeviceMapper, Device> {
         DeleteDeviceRequest request = new DeleteDeviceRequest();
         request.withDeviceId(dto.getIotId());
         ioTDAClient.deleteDevice(request);
+        huaweiIotPropertyReportService.stopReport(dto.getIotId());
     }
 
     //向华为云拿数据
