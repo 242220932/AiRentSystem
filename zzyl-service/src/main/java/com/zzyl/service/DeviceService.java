@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class DeviceService extends ServiceImpl<DeviceMapper, Device> {
@@ -103,6 +104,36 @@ public class DeviceService extends ServiceImpl<DeviceMapper, Device> {
 //        device.setRemark(dto.getRemark()); //接入点位置的备注
 //
 //        this.save(device);
+    }
+
+    @SneakyThrows
+    public Map<String, Object> queryThingModelPublished(DeviceDto dto) {
+        ShowProductRequest request = new ShowProductRequest();
+        request.withProductId(dto.getProductKey());
+        ShowProductResponse response = ioTDAClient.showProduct(request);
+        List<Map<String, Object>> properties = response.getServiceCapabilities() == null ? List.of()
+                : response.getServiceCapabilities().stream()
+                .flatMap(capability -> capability.getProperties() == null ? java.util.stream.Stream.empty()
+                        : capability.getProperties().stream().map(property -> Map.<String, Object>of(
+                        "identifier", property.getPropertyName(),
+                        "name", StrUtil.blankToDefault(property.getDescription(), property.getPropertyName()),
+                        "dataType", StrUtil.blankToDefault(property.getDataType(), "string"),
+                        "functionBlockId", StrUtil.blankToDefault(capability.getServiceId(), "-1"),
+                        "functionBlockName", StrUtil.blankToDefault(capability.getServiceType(), capability.getServiceId())
+                )))
+                .toList();
+        List<Map<String, Object>> functionBlocks = response.getServiceCapabilities() == null ? List.of()
+                : response.getServiceCapabilities().stream()
+                .map(capability -> Map.<String, Object>of(
+                        "functionBlockId", StrUtil.blankToDefault(capability.getServiceId(), "-1"),
+                        "functionBlockName", StrUtil.blankToDefault(capability.getServiceType(), capability.getServiceId())
+                ))
+                .toList();
+        String thingModelJson = JSONUtil.toJsonStr(Map.of(
+                "functionBlocks", functionBlocks,
+                "properties", properties
+        ));
+        return Map.of("thingModelJson", thingModelJson);
     }
 
     public Device getDeviceByIotId(DeviceDto dto) {

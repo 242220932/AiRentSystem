@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -45,6 +46,11 @@ public class DeviceController {
         deviceService.addDevice(dto);
         return ResponseResult.success();
     }
+    @PostMapping("/QueryThingModelPublished")
+    public ResponseResult<Map<String, Object>> queryThingModelPublished(@RequestBody DeviceDto dto) {
+        return ResponseResult.success(deviceService.queryThingModelPublished(dto));
+    }
+
     @PostMapping("/QueryDeviceDetail")
     public ResponseResult<Device> getDeviceByIotId(@RequestBody DeviceDto dto) {
         Device device= deviceService.getDeviceByIotId(dto);

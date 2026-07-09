@@ -46,6 +46,7 @@ public class AlertRuleService extends ServiceImpl<AlertRuleMapper, AlertRule> {
         if (rule.getAlertDataType() == null) {
             rule.setAlertDataType(1);
         }
+        normalize(rule);
         save(rule);
     }
 
@@ -54,6 +55,7 @@ public class AlertRuleService extends ServiceImpl<AlertRuleMapper, AlertRule> {
         AlertRule rule = BeanUtil.toBean(dto, AlertRule.class);
         rule.setUpdateTime(LocalDateTime.now());
         rule.setUpdateBy(currentUserId());
+        normalize(rule);
         updateById(rule);
     }
 
@@ -74,7 +76,20 @@ public class AlertRuleService extends ServiceImpl<AlertRuleMapper, AlertRule> {
         rule.setStatus(status);
         rule.setUpdateTime(LocalDateTime.now());
         rule.setUpdateBy(currentUserId());
+        normalize(rule);
         updateById(rule);
+    }
+
+    private void normalize(AlertRule rule) {
+        if ("-1".equals(rule.getIotId())) {
+            rule.setDeviceName("????");
+        }
+        if (rule.getModuleId() == null || rule.getModuleId().trim().isEmpty()) {
+            rule.setModuleId("-1");
+        }
+        if (rule.getModuleName() == null || rule.getModuleName().trim().isEmpty()) {
+            rule.setModuleName("????");
+        }
     }
 
     private AlertRuleVo toVo(AlertRule rule) {

@@ -43,7 +43,8 @@ public class AlertEvaluationService {
         List<AlertRule> rules = alertRuleService.lambdaQuery()
                 .eq(AlertRule::getStatus, 1)
                 .eq(AlertRule::getAlertDataType, DEVICE_ALERT_TYPE)
-                .eq(AlertRule::getIotId, device.getIotId())
+                .eq(AlertRule::getProductKey, device.getProductKey())
+                .and(wrapper -> wrapper.eq(AlertRule::getIotId, device.getIotId()).or().eq(AlertRule::getIotId, "-1"))
                 .eq(AlertRule::getFunctionId, functionId)
                 .list();
         if (CollUtil.isEmpty(rules)) {
