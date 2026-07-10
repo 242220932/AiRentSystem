@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequestMapping("/alert-data")
-@Api(tags = "????????")
 public class AlertDataController {
 
     @Autowired

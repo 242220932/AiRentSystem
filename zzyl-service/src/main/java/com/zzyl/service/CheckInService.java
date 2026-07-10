@@ -43,6 +43,10 @@ public class CheckInService extends ServiceImpl<CheckInMapper, CheckIn> {
     private RoomService roomService;
     @Autowired
     private RoomTypeService roomTypeService;
+    @Autowired
+    private BillService billService;
+    @Autowired
+    private BalanceService balanceService;
 
     public PageBean<CheckInPageQueryVo> pageQuery(CheckInPageQueryDto dto) {
         //这里只查询入住状态的 入住状态，0：入住中，1：已退住
@@ -61,7 +65,9 @@ public class CheckInService extends ServiceImpl<CheckInMapper, CheckIn> {
         elder.setUpdateTime(LocalDateTime.now());
         elder.setBedId(dto.getCheckInConfigDto().getBedId());
         elder.setBedNumber(bedService.getById(dto.getCheckInConfigDto().getBedId()).getBedNumber());
+        elder.setStatus(0);
         elderService.save(elder);
+        bedService.changeLiveInBedStatus(elder.getBedId());
 
         //
         CheckInConfig checkInConfig = BeanUtil.toBean(dto.getCheckInConfigDto(), CheckInConfig.class);
@@ -93,12 +99,13 @@ public class CheckInService extends ServiceImpl<CheckInMapper, CheckIn> {
         //
         CheckIn checkIn = new CheckIn();
         checkIn.setElderId(elder.getId());
+        checkIn.setCheckInTime(LocalDateTime.now());
         checkIn.setCheckInCode(checkInNo);
         checkIn.setCreateBy(RequestHolder.getCurrentUserId());
         checkIn.setUpdateBy(RequestHolder.getCurrentUserId());
         checkIn.setCreateTime(LocalDateTime.now());
         checkIn.setUpdateTime(LocalDateTime.now());
-        checkIn.setStatus(1);
+        checkIn.setStatus(0);
         checkIn.setDeptNo(userService.getCurrentUser().getDeptNo());
         checkIn.setApplicat(userService.getCurrentUser().getRealName());
         checkIn.setApplicatId(RequestHolder.getCurrentUserId());
@@ -117,6 +124,8 @@ public class CheckInService extends ServiceImpl<CheckInMapper, CheckIn> {
         bill.setTransactionStatus(0); // 0: 待支付
         bill.setTotal(BigDecimal.ZERO); // 默认 0
         bill.setPrepaidAmount(BigDecimal.ZERO); // 默认 0
+        bill.setLname(checkInConfig.getNursingLevelName());
+        bill.setTypeName(roomService.getById(bedService.getById(elder.getBedId()).getRoomId()).getTypeName());
         bill.setCreateBy(RequestHolder.getCurrentUserId());
         bill.setUpdateBy(RequestHolder.getCurrentUserId());
         bill.setCreateTime(LocalDateTime.now());
@@ -162,7 +171,7 @@ public class CheckInService extends ServiceImpl<CheckInMapper, CheckIn> {
                 ? dto.getCheckInConfigDto().getDepositAmount() : BigDecimal.ZERO;
         bill.setDepositAmount(depositAmount);
 
-        // 4. 计算 "每月应付" 基础费用 = 床位费 + 护理费 + 其他费用
+        // 4. 计算 "每月应付"
         Room room = roomService.getById(dto.getCheckInConfigDto().getRoomId());
         RoomType roomType = roomTypeService.getRoomTypeByTypeName(room.getTypeName());
 
@@ -174,10 +183,8 @@ public class CheckInService extends ServiceImpl<CheckInMapper, CheckIn> {
         BigDecimal otherCost = dto.getCheckInConfigDto().getOtherCost() != null
                 ? dto.getCheckInConfigDto().getOtherCost() : BigDecimal.ZERO;
 
-        // 计算每月的总费用 (注意：如果 otherCost 是额外收费，这里应该是 add；如果是折扣减免，才是 subtract)
+        // 计算每月的总费用
         BigDecimal monthlyCost = roomCost.add(nursingCost).subtract(otherCost);
-        // 保存每月标准费用
-        // bill.setMonthlyCost(monthlyCost); // 如果你的 bill 实体有这个字段，建议保存一下
 
         // 5. 计算最终总账单 (整月费用 + 零头天数折算费用)
         BigDecimal totalBillAmount = BigDecimal.ZERO;
@@ -197,6 +204,21 @@ public class CheckInService extends ServiceImpl<CheckInMapper, CheckIn> {
         bill.setBillAmount(totalBillAmount);
         bill.setPayableAmount(totalBillAmount);
         bill.setCurrentCost(totalBillAmount);
+        billService.save(bill);
+        //
+        Balance balance = new Balance();
+        balance.setPrepaidBalance(bill.getPrepaidAmount());
+        balance.setDepositAmount(bill.getDepositAmount());
+        balance.setArrearsAmount(BigDecimal.ZERO);
+        balance.setPaymentDeadline(bill.getPaymentDeadline());
+        balance.setStatus(0);
+        balance.setElderId(elder.getId());
+        balance.setElderName(elder.getName());
+        balance.setBedNo(elder.getBedNumber());
+        balance.setCreateBy(RequestHolder.getCurrentUserId());
+        balance.setUpdateBy(RequestHolder.getCurrentUserId());
+        balance.setCreateTime(LocalDateTime.now());
+        balance.setUpdateTime(LocalDateTime.now());
 //
 //        // 5. 计算本期应付 (按日折算)
 //        BigDecimal currentCost = BigDecimal.ZERO;

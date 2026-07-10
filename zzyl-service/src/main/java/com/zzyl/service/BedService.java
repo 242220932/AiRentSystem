@@ -37,4 +37,9 @@ public class BedService extends ServiceImpl<BedMapper, Bed> {
         }
         save(bean);
     }
+
+    public void changeLiveInBedStatus(Long bedId) {
+        Bed bed = this.getById(bedId);
+        bed.setBedStatus(1);
+    }
 }

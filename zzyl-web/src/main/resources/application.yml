@@ -30,9 +30,9 @@ minio:
   secretKey: minio-root-password
   bucketName: test # 建议提前在 9001 控制台创建好这个 Bucket
 groq:
-  api-key: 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
-  base-url: https://api.groq.com/openai/v1
-  model: llama-3.1-8b-instant # 或者 mixtral-8x7b-32768, llama3-70b-8192 等
+  api-key: sk-6de2db819afe44468039339fc804eca3
+  base-url: https://api.deepseek.com
+  model: deepseek-v4-flash # 或者 mixtral-8x7b-32768, llama3-70b-8192 等
 #dify的配置
 dify:
   url: http://192.168.xxx.xxx

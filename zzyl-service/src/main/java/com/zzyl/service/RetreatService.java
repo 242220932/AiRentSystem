@@ -37,6 +37,8 @@ public class RetreatService extends ServiceImpl<RetreatMapper, Retreat> {
     private RetreatBillService retreatBillService;
     @Autowired
     private BillService billService;
+    @Autowired
+    private BalanceService balanceService;
 
     public PageBean<RetreatPageQueryVo> pageQuery(RetreatPageQueryDto dto) {
         Page<RetreatPageQueryVo> pager = new Page<>(dto.getPageNum(), dto.getPageSize());
@@ -137,6 +139,9 @@ public class RetreatService extends ServiceImpl<RetreatMapper, Retreat> {
         Elder elder = elderService.getById(elderId);
         Contract elderContract = contractService.getByElderId(elderId);
         List<Bill> elderAllBill = billService.getElderAllBill(elderId);
+        Balance balance = balanceService.getByElderId(elderId);
+        balance.setStatus(1);
+        balanceService.updateById(balance);
         elder.setStatus(1);
         elderService.updateById(elder);
         elderContract.setStatus(3);
